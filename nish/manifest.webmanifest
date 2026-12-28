@@ -1,0 +1,35 @@
+{
+ "name": "Videora Pro",
+ "short_name": "Videora Pro",
+ "description": "Video yaratish studiyasi",
+ "id": "/videora/nish/",
+ "start_url": "/videora/nish/index.html",
+ "scope": "/videora/nish/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#131021",
+ "theme_color": "#131021",
+ "icons": [
+  {
+   "src": "/videora/nish/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/videora/nish/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/videora/nish/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/videora/nish/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
