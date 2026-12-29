@@ -1,4 +1,4 @@
-// Turon Gold — iPhone / brauzer (veb-ilova) uchun Capacitor o'rnini bosuvchi qism.
+// Turon Gold — iPhone / brauzer (veb-ilova) uchun Capacitor o'rnini bosuvchi qism. (Videora 8.9.45: Videora ichida — saqlash Videora orqali)
 // Telefon ilovasi (bridge.js) Capacitor'ning Filesystem / Share / Browser / App plaginlari bilan ishlaydi.
 // Veb-versiyada ularning o'rnida:
 //   Filesystem — brauzerning Cache xotirasi ("tg-files"); fayllar <BASE>tgfs/… manzilida turadi va sw.js ularni
@@ -56,6 +56,20 @@
     getUri: function (o) { return Promise.resolve({ uri: "tgfs:/" + clean(o.path) }); }
   };
 
+  // Videora ichida (iframe) ochilganda video Videora'ning o'zi orqali saqlanadi: telefon ilovasi (Android), kompyuter dasturi,
+  // iPhone — har birida Videora'ning saqlash yo'li ishlaydi (iframe ichidan yuklab olish telefon ilovasida ishlamaydi).
+  // Videora javob bermasa (eski versiya) — avvalgidek shu yerdagi oyna.
+  function viaParent(file) {
+    var emb = false; try { emb = window.parent && window.parent !== window; } catch (e) { emb = true; }
+    if (!emb) return Promise.resolve(false);
+    return new Promise(function (ok) {
+      var id = "s" + Date.now() + Math.random().toString(36).slice(2), done = false;
+      var on = function (e) { var d = e.data || {}; if (e.source !== window.parent || d.nish !== "saving" || d.id !== id) return; done = true; window.removeEventListener("message", on); ok(true); };
+      window.addEventListener("message", on);
+      try { window.parent.postMessage({ nish: "save", id: id, name: file.name, blob: file }, "*"); } catch (e) { window.removeEventListener("message", on); return ok(false); }
+      setTimeout(function () { if (!done) { window.removeEventListener("message", on); ok(false); } }, 1500);
+    });
+  }
   // «Videoni saqlash»: iPhone'da navigator.share faqat bosilgan tugmadan keyin ishlaydi — shuning uchun video tayyor
   // bo'lgach shu yerda tugma chiqadi. Ulashish yo'q brauzerda — fayl yuklab olinadi.
   function saveOverlay(file) {
@@ -92,11 +106,13 @@
       var path = String(uri).replace(/^tgfs:\/*/, ""), name = path.split("/").pop();
       return get(path).then(function (r) { return r.blob(); }).then(function (b) {
         var file = new File([b], name, { type: mimeOf(name) });
+        return viaParent(file).then(function (sent) { if (sent) return {};
         var can = navigator.canShare && navigator.canShare({ files: [file] });
         if (!can) return saveOverlay(file).then(function () { return {}; });
         return navigator.share({ files: [file], title: o.title }).then(function () { return {}; }, function (er) {
           if (er && er.name === "AbortError") return {};
           return saveOverlay(file).then(function () { return {}; });   // NotAllowedError: tugma orqali
+        });
         });
       });
     }

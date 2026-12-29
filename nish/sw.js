@@ -2,7 +2,7 @@
 // 1) <scope>tgfs/… — foydalanuvchi fayllari (loyihalar, rasmlar, ovozlar, videolar) brauzer xotirasidan beriladi;
 //    video/audio uchun Range (qism-qism o'qish) qo'llanadi — iPhone Safari busiz videoni o'ynatmaydi.
 // 2) Dastur fayllari: avval internetdan (yangilanish darhol keladi), internet bo'lmasa — xotiradan.
-var APP = "nish-app-2.0.72", FILES = "nish-files";
+var APP = "nish-app-2.0.72-v2", FILES = "nish-files";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf("nish-app-") === 0 && x !== APP; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); }));
