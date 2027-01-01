@@ -4,7 +4,7 @@
 // 2) Dastur fayllari (Videora 8.9.51): xotirada bo'lsa — darhol xotiradan (bo'lim tez ochiladi), shu payt internetdan yangisi
 //    olinib xotira yangilanadi (keyingi ochilishda yangi versiya; fayl 1 soatdan eski bo'lsa). Xotirada yo'q bo'lsa — internetdan.
 //    Paket yangilansa APP nomi o'zgaradi — eski xotira o'chiriladi.
-var APP = "nish-app-2.0.72-v3", FILES = "nish-files";
+var APP = "nish-app-2.0.72-v4", FILES = "nish-files";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (k) { return Promise.all(k.filter(function (x) { return x.indexOf("nish-app-") === 0 && x !== APP; }).map(function (x) { return caches.delete(x); })); }).then(function () { return self.clients.claim(); }));

@@ -44,5 +44,14 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   /* Videora'dan buyruqlar */
   window.addEventListener('message',function(e){if(e.source!==window.parent)return;var d=e.data||{};
-    if(d.nish==='projects'){var b=document.querySelector('#side [data-go="projects"]');if(b)b.click();}});
+    if(d.nish==='projects'){var b=document.querySelector('#side [data-go="projects"]');if(b)b.click();}
+    /* 8.9.57: oyna yopilganda paket o'chirilmaydi — qayta ochilganda Videora qaysi yo'nalishni ochishni aytadi (qayta yuklanmaydi) */
+    if(d.nish==='open'&&typeof d.h==='string'){var h=d.h,fmt=h==='evo'?'long':h.split(':')[0];
+      entryEvo=h==='evo';auto=h==='evo'?'evogrp':(h.split(':')[1]||'');done=!auto;
+      if(auto)de.classList.add('vd-auto');
+      var tb=document.createElement('button');tb.type='button';tb.hidden=true;tb.setAttribute('data-go','format');tb.setAttribute('data-arg',fmt==='shorts'?'shorts':'long');
+      document.body.appendChild(tb);tb.click();tb.remove();
+      if(auto){setTimeout(function(){var v=document.getElementById('view');if(!done&&v&&v.querySelector('[data-open="'+auto+'"]')){done=true;tryOpen(0);}},60);
+        setTimeout(function(){de.classList.remove('vd-auto');},4000);}
+      send('opened');}});
 })();

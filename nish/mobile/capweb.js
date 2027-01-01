@@ -132,15 +132,9 @@
   // Xotira o'chib ketmasin (bosh ekrandagi veb-ilova uchun)
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
-  // Service worker: dasturni internetsiz ochish va tgfs/ fayllarini berish. Birinchi ochilishda u sahifani
-  // boshqarib olishi uchun bir marta qayta yuklanadi.
+  // Service worker: dasturni internetsiz ochish va tgfs/ fayllarini berish. SW o'rnatilgach sahifani o'zi boshqarib oladi
+  // (clients.claim) — sahifani qayta yuklash shart emas (avval birinchi ochilishda sahifa 2 marta yuklanardi).
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register(BASE + "sw.js", { scope: BASE }).then(function (reg) {
-      if (!navigator.serviceWorker.controller) {
-        var go = function () { if (!sessionStorage.getItem("tg-sw-reload")) { sessionStorage.setItem("tg-sw-reload", "1"); location.reload(); } };
-        navigator.serviceWorker.addEventListener("controllerchange", go);
-        (reg.active ? Promise.resolve() : new Promise(function (ok) { var w = reg.installing || reg.waiting; if (!w) return ok(); w.addEventListener("statechange", function () { if (w.state === "activated") ok(); }); })).then(function () { setTimeout(go, 300); });
-      }
-    }).catch(function (e) { console.warn("sw:", e); });
+    navigator.serviceWorker.register(BASE + "sw.js", { scope: BASE }).catch(function (e) { console.warn("sw:", e); });
   }
 })();
